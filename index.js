@@ -1,0 +1,62 @@
+
+const {
+    Client,
+    GatewayIntentBits,
+    REST,
+    Routes,
+    SlashCommandBuilder
+} = require('discord.js');
+
+const client = new Client({
+    intents: [GatewayIntentBits.Guilds]
+});
+
+const commands = [
+    new SlashCommandBuilder()
+        .setName('pricelist')
+        .setDescription('Nexora Roblox Store price list')
+].map(command => command.toJSON());
+
+client.once('ready', async () => {
+    console.log(`Logged in as ${client.user.tag}`);
+
+    const rest = new REST({ version: '10' })
+        .setToken(process.env.DISCORD_TOKEN);
+
+    await rest.put(
+        Routes.applicationCommands(client.user.id),
+        { body: commands }
+    );
+
+    console.log('Commands registered!');
+});
+
+client.on('interactionCreate', async interaction => {
+    if (!interaction.isChatInputCommand()) return;
+
+    if (interaction.commandName === 'pricelist') {
+        const message = `# NEXORA ROBLOX STORE
+Cheapest • Instant • Tax Free
+
+## ROBLOX PRICE LIST (GAMEPASSES)
+Up to 2,500 Robux: **1.7 PKR** per Robux
+Up to 10,000 Robux: **1.6 PKR** per Robux
+Tax Covered Gamepass: **2.1 PKR** per Robux
+
+Note: All prices apply only to gamepass transactions.
+
+## METHODS WE OFFER (Tax Covered)
+Group Payouts: **2.3 PKR** per Robux
+Roblox Plus Method: **2.4 PKR** per Robux
+Ingame Gifting: **2.0 PKR** per Robux
+
+100% Tax Free • Safe & Secure
+
+Create a ticket to order!`;
+
+        await interaction.reply(message);
+    }
+});
+
+client.login(process.env.DISCORD_TOKEN);
+  
